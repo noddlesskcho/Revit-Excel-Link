@@ -37,9 +37,12 @@ namespace RevitScheduleSync.App
                 Image = RibbonIcons.Create(16)
             };
 
+            // F1 over the button opens the help page (bundled copy, else online).
+            var help = new ContextualHelp(ContextualHelpType.Url, HelpUrl(entry.AssemblyPath));
+            buttonData.SetContextualHelp(help);
             panel.AddItem(buttonData);
 
-            panel.AddItem(new PushButtonData(
+            var about = new PushButtonData(
                 PluginInfo.AboutButtonName,
                 PluginInfo.AboutButtonText,
                 entry.AssemblyPath,
@@ -49,9 +52,18 @@ namespace RevitScheduleSync.App
                 AvailabilityClassName = entry.AlwaysAvailableClass,
                 LargeImage = RibbonIcons.CreateAbout(32),
                 Image = RibbonIcons.CreateAbout(16)
-            });
+            };
+            about.SetContextualHelp(help);
+            panel.AddItem(about);
 
             logger.Info($"Ribbon panel created on {(ownTab ? "the " + PluginInfo.RibbonTabName : "the Add-Ins")} tab (command: {entry.CommandClass}).");
+        }
+
+        /// <summary>Help address for F1: the bundled page as a file:// URL, else the online help.</summary>
+        private static string HelpUrl(string assemblyPath)
+        {
+            var target = PluginInfo.HelpTarget(System.IO.Path.GetDirectoryName(assemblyPath)!);
+            return target.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? target : new Uri(target).AbsoluteUri;
         }
 
         private static bool TryCreateTab(UIControlledApplication application, ILogger logger)

@@ -85,6 +85,8 @@
                 <Hyperlink Click="OnWebsite"><Run Text="Project page" /></Hyperlink>
                 <Run Text="  ·  " />
                 <Hyperlink Click="OnNotices"><Run Text="Third-party notices" /></Hyperlink>
+                <Run Text="  ·  " />
+                <Hyperlink Click="OnPrivacy"><Run Text="Privacy policy" /></Hyperlink>
                 <LineBreak />
                 <Run Text="Autodesk and Revit are trademarks of Autodesk, Inc. Not produced or endorsed by Autodesk." />
             </TextBlock>

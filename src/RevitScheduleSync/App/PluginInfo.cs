@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Reflection;
 
 namespace RevitScheduleSync.App
@@ -19,6 +20,32 @@ namespace RevitScheduleSync.App
         public const string SupportEmail = "pynxsg@gmail.com";
         public const string RepositoryUrl = "https://github.com/noddlesskcho/Revit-Excel-Link";
         public const string LatestReleaseUrl = RepositoryUrl + "/releases/latest";
+        public const string PrivacyPolicyUrl = RepositoryUrl + "/blob/main/PRIVACY.md";
+
+        /// <summary>Online help, used when the bundled help page is missing (developer installs).</summary>
+        public const string OnlineHelpUrl = RepositoryUrl + "#readme";
+
+        /// <summary>The bundled help page (file path) for the add-in in <paramref name="addinFolder"/>, else the online help.</summary>
+        public static string HelpTarget(string addinFolder)
+        {
+            var bundle = FindBundleFolder(addinFolder);
+            var page = bundle == null ? null : Path.Combine(bundle, "Contents", "Resources", "help.html");
+            return page != null && File.Exists(page) ? page : OnlineHelpUrl;
+        }
+
+        /// <summary>The .bundle folder (holds PackageContents.xml) above the add-in DLL, or null for a developer install.</summary>
+        public static string? FindBundleFolder(string start)
+        {
+            for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
+            {
+                if (File.Exists(Path.Combine(folder.FullName, "PackageContents.xml")))
+                {
+                    return folder.FullName;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>Major.minor.patch, compared with the GitHub release tag by the update check.</summary>
         public static Version NumericVersion

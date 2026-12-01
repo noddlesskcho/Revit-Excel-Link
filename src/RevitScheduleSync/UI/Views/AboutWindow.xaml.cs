@@ -24,8 +24,9 @@ namespace RevitScheduleSync.UI.Views
 
             _host = $"{revitHost}, {RuntimeInformation.FrameworkDescription}";
             _addinFolder = Path.GetDirectoryName(typeof(AboutWindow).Assembly.Location)!;
-            _bundleFolder = FindBundleFolder(_addinFolder);
+            _bundleFolder = PluginInfo.FindBundleFolder(_addinFolder);
 
+            Icon = RibbonIcons.Create(32);
             Logo.Source = RibbonIcons.Create(48);
             VersionText.Text = PluginInfo.Version;
             HostText.Text = _host;
@@ -91,8 +92,9 @@ namespace RevitScheduleSync.UI.Views
 
         private void OnWebsite(object sender, RoutedEventArgs e) => Open(PluginInfo.RepositoryUrl);
 
-        private void OnHelp(object sender, RoutedEventArgs e) =>
-            Open(BundleFile(@"Contents\Resources\help.html") ?? PluginInfo.RepositoryUrl + "#readme");
+        private void OnHelp(object sender, RoutedEventArgs e) => Open(PluginInfo.HelpTarget(_addinFolder));
+
+        private void OnPrivacy(object sender, RoutedEventArgs e) => Open(PluginInfo.PrivacyPolicyUrl);
 
         private void OnNotices(object sender, RoutedEventArgs e) =>
             Open(BundleFile(@"Contents\THIRD-PARTY-NOTICES.txt") ?? PluginInfo.RepositoryUrl + "/blob/main/packaging/THIRD-PARTY-NOTICES.txt");
@@ -103,20 +105,6 @@ namespace RevitScheduleSync.UI.Views
         {
             var path = _bundleFolder == null ? null : Path.Combine(_bundleFolder, relative);
             return path != null && File.Exists(path) ? path : null;
-        }
-
-        /// <summary>The .bundle folder (holds PackageContents.xml) above the add-in DLL, or null for a developer install.</summary>
-        private static string? FindBundleFolder(string start)
-        {
-            for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
-            {
-                if (File.Exists(Path.Combine(folder.FullName, "PackageContents.xml")))
-                {
-                    return folder.FullName;
-                }
-            }
-
-            return null;
         }
 
         private static void Open(string target)
